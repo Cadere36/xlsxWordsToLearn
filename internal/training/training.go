@@ -23,7 +23,7 @@ func Run(words []model.Word) {
 	for _, word := range words {
 		fmt.Println("Переведи:", word.Term)
 		answer := readInput()
-		if checkAnswer(answer, word.Answer) {
+		if Check(answer, word.Answer) {
 			fmt.Println("Верно")
 			correct++
 		} else {
@@ -33,7 +33,7 @@ func Run(words []model.Word) {
 	fmt.Printf("Результат: %d из %d\n", correct, len(words))
 }
 
-func checkAnswer(userInput, correct string) bool {
+func Check(userInput, correct string) bool {
 	userInput = strings.TrimSpace(strings.ToLower(userInput))
 	variants := strings.Split(correct, ";")
 	for _, v := range variants {
