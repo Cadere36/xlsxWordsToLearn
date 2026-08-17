@@ -154,3 +154,46 @@ func GetWords(db *sql.DB, unitID int64) ([]model.Word, error) {
 	}
 	return words, nil
 }
+
+func GetThemes(db *sql.DB) ([]model.Theme, error) {
+	themes := make([]model.Theme, 0)
+	rows, err := db.Query("SELECT id, name, created_at FROM themes")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		t := model.Theme{}
+		err = rows.Scan(&t.ID, &t.Name, &t.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+		themes = append(themes, t)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return themes, nil
+}
+
+func GetUnits(db *sql.DB, themeID int64) ([]model.Unit, error) {
+	units := make([]model.Unit, 0)
+	rows, err := db.Query("SELECT id, theme_id, name FROM units WHERE theme_id = ?", themeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		u := model.Unit{}
+		err = rows.Scan(&u.ID, &u.ThemeID, &u.Name)
+		if err != nil {
+			return nil, err
+		}
+		units = append(units, u)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return units, nil
+
+}
