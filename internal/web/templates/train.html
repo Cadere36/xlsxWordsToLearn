@@ -10,6 +10,8 @@
 <form action="/check" method="post">
     <input type="hidden" name="unit" value="{{.UnitID}}">
     <input type="hidden" name="word" value="{{.WordIdx}}">
+    <input type="hidden" name="seed" value="{{.Seed}}">
+    <input type="hidden" name="correct" value="{{.Correct}}">
     <input type="text" name="answer" autofocus>
     <button type="submit">Проверить</button>
 </form>
