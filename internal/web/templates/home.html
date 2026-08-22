@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<body>
+<h1>Темы</h1>
+<form action="/refresh" method="post">
+    <button type="submit">Обновить (подтянуть новые файлы)</button>
+</form>
+<br>
+{{range .}}
+<a href="/units?theme={{.ID}}">{{.Name}}</a><br>
+{{end}}
+</body>

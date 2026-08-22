@@ -3,8 +3,10 @@ package web
 import (
 	"database/sql"
 	"fmt"
+	"html/template"
 	"net/http"
 	"strconv"
+	"xlsxWordsToLearn/internal/scanner"
 	"xlsxWordsToLearn/internal/storage"
 	"xlsxWordsToLearn/internal/training"
 )
@@ -17,10 +19,12 @@ func Start(db *sql.DB) error {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		fmt.Fprintln(w, "<h1>Темы</h1>")
-		for _, t := range themes {
-			fmt.Fprintf(w, `<a href="/units?theme=%d">%s</a><br>`, t.ID, t.Name)
+		tmpl, err := template.ParseFiles("internal/web/templates/home.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
+		tmpl.Execute(w, themes)
 	})
 
 	http.HandleFunc("/units", func(w http.ResponseWriter, r *http.Request) {
@@ -37,10 +41,12 @@ func Start(db *sql.DB) error {
 			return
 		}
 
-		fmt.Fprintln(w, "<h1>Юниты<h1>")
-		for _, u := range units {
-			fmt.Fprintf(w, `<a href="/train?unit=%d">%s</a><br>`, u.ID, u.Name)
+		tmpl, err := template.ParseFiles("internal/web/templates/units.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
+		tmpl.Execute(w, units)
 
 	})
 	http.HandleFunc("/train", func(w http.ResponseWriter, r *http.Request) {
@@ -113,6 +119,22 @@ func Start(db *sql.DB) error {
 
 		// ссылка на следующее слово
 		fmt.Fprintf(w, `<a href="/train?unit=%d&word=%d">Дальше</a>`, unitID, wordIdx+1)
+	})
+	http.HandleFunc("/refresh", func(w http.ResponseWriter, r *http.Request) {
+		if err := storage.Clear(db); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		themes, err := scanner.Scan("xlsxWordsToLearn_data")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if err := storage.SaveThemes(db, themes); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
 
 	fmt.Println("Сервер запущен на http://localhost:8080")

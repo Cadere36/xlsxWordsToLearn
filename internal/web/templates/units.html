@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Юниты</title>
+</head>
+<body>
+<h1>Юниты</h1>
+{{range .}}
+<a href="/train?unit={{.ID}}">{{.Name}}</a><br>
+{{end}}
+<br>
+<a href="/">← На главную</a>
+</body>
+</html>

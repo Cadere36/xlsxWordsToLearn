@@ -197,3 +197,8 @@ func GetUnits(db *sql.DB, themeID int64) ([]model.Unit, error) {
 	return units, nil
 
 }
+
+func Clear(db *sql.DB) error {
+	_, err := db.Exec("DELETE FROM words; DELETE FROM units; DELETE FROM themes;", 0)
+	return err
+}
