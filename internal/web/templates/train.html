@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Тренировка</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Переведи: {{.Term}}</h1>
+<form action="/check" method="post">
+    <input type="hidden" name="unit" value="{{.UnitID}}">
+    <input type="hidden" name="word" value="{{.WordIdx}}">
+    <input type="text" name="answer" autofocus>
+    <button type="submit">Проверить</button>
+</form>
+<br>
+<a href="/">← На главную</a>
+</body>
+</html>

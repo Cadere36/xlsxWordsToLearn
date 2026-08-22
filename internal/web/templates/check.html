@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Результат</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{{if .Correct}}
+<h1>Верно!</h1>
+{{else}}
+<h1>Неверно. Правильно: {{.RightAnswer}}</h1>
+{{end}}
+<a href="/train?unit={{.UnitID}}&word={{.NextIdx}}">Дальше →</a>
+</body>
+</html>

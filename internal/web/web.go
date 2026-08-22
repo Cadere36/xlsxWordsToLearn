@@ -11,7 +11,22 @@ import (
 	"xlsxWordsToLearn/internal/training"
 )
 
+type trainPageData struct {
+	Term    string
+	UnitID  int64
+	WordIdx int
+}
+
+type checkPageData struct {
+	Correct     bool
+	RightAnswer string
+	UnitID      int64
+	NextIdx     int
+}
+
 func Start(db *sql.DB) error {
+	http.Handle("/static/", http.StripPrefix("/static/",
+		http.FileServer(http.Dir("internal/web/static"))))
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		themes, err := storage.GetThemes(db)
@@ -78,14 +93,18 @@ func Start(db *sql.DB) error {
 		}
 
 		word := words[wordIdx]
-		fmt.Fprintf(w, "<h1>Переведи: %s</h1>", word.Term)
-		fmt.Fprintf(w, `
-        <form action="/check" method="post">
-            <input type="hidden" name="unit" value="%d">
-            <input type="hidden" name="word" value="%d">
-            <input type="text" name="answer" autofocus>
-            <button type="submit">Проверить</button>
-        </form>`, unitID, wordIdx)
+		data := trainPageData{
+			Term:    word.Term,
+			UnitID:  unitID,
+			WordIdx: wordIdx,
+		}
+		tmpl, err := template.ParseFiles("internal/web/templates/train.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, data)
+
 	})
 	http.HandleFunc("/check", func(w http.ResponseWriter, r *http.Request) {
 
@@ -111,14 +130,18 @@ func Start(db *sql.DB) error {
 		}
 		word := words[wordIdx]
 
-		if training.Check(answer, word.Answer) {
-			fmt.Fprintf(w, "<h1>Верно!</h1>")
-		} else {
-			fmt.Fprintf(w, "<h1>Неверно. Правильно: %s</h1>", word.Answer)
+		data := checkPageData{
+			Correct:     training.Check(answer, word.Answer),
+			RightAnswer: word.Answer,
+			UnitID:      unitID,
+			NextIdx:     wordIdx + 1,
 		}
-
-		// ссылка на следующее слово
-		fmt.Fprintf(w, `<a href="/train?unit=%d&word=%d">Дальше</a>`, unitID, wordIdx+1)
+		tmpl, err := template.ParseFiles("internal/web/templates/check.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, data)
 	})
 	http.HandleFunc("/refresh", func(w http.ResponseWriter, r *http.Request) {
 		if err := storage.Clear(db); err != nil {
@@ -139,4 +162,5 @@ func Start(db *sql.DB) error {
 
 	fmt.Println("Сервер запущен на http://localhost:8080")
 	return http.ListenAndServe(":8080", nil)
+
 }

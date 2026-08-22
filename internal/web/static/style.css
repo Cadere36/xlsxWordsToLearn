@@ -1,0 +1,54 @@
+body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f5f0e8;
+    color: #2d2a26;
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+    line-height: 1.6;
+}
+
+h1 {
+    font-size: 28px;
+    color: #3b6b5e;
+    margin-bottom: 24px;
+}
+
+a {
+    color: #3b6b5e;
+    text-decoration: none;
+    display: inline-block;
+    padding: 8px 0;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button {
+    background: #3b6b5e;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2f574c;
+}
+
+input[type="text"] {
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #c9c0b0;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 300px;
+    margin-bottom: 12px;
+}
+
+form {
+    margin: 20px 0;
+}
